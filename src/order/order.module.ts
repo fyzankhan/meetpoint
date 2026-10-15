@@ -1,6 +1,6 @@
 import { Module } from '@nestjs/common';
 import { ORDER_REPOSITORY } from './application/ports/order.repository.port';
-import { DrizzleOrderRepository } from './infrastructure/adapters/drizzle-order.repository';
+import { TypeOrmOrderRepository } from './infrastructure/adapters/typeorm-order.repository';
 import { CommandHandlers } from './application/use-cases';
 import { OrderController } from './presentation/order.controller';
 import { CUSTOMER } from './application/ports/customer.port';
@@ -24,7 +24,7 @@ import { OrderFulfillmentSaga } from './application/sagas/order-fulfillment.saga
     OrderFulfillmentSaga,
     {
       provide: ORDER_REPOSITORY,
-      useClass: DrizzleOrderRepository,
+      useClass: TypeOrmOrderRepository,
     },
     {
       provide: CUSTOMER,

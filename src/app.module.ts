@@ -1,7 +1,7 @@
 import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
 import { MongoModule } from './shared/infrastructure/database/mongodb/mongo.module';
-import { DrizzleModule } from './shared/infrastructure/database/postgres/drizzle.module';
+import { PostgresModule } from './shared/infrastructure/database/postgres/postgres.module';
 import { CqrsModule } from '@nestjs/cqrs';
 import { ProductModule } from './product/product.module';
 import { CustomerModule } from './customers/customer.module';
@@ -17,7 +17,7 @@ import { PaymentModule } from './payment/payment.module';
     CustomerModule,
     PaymentModule,
     MongoModule,
-    DrizzleModule,
+    PostgresModule,
   ],
   controllers: [],
   providers: [],

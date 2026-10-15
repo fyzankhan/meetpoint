@@ -1,60 +1,52 @@
-import { Inject, Injectable } from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
 import { PaymentRepository } from '../../application/ports/payment.repository.port';
-import {
-  DRIZZLE,
-  DrizzleDB,
-} from '../../../shared/infrastructure/database/postgres/drizzle.provider';
+import { DataSource } from 'typeorm';
 import { Payment } from '../../domain/entities/payment.entity';
-import { payments } from '../../../shared/infrastructure/database/postgres/schema';
+import { PaymentRecord } from '../../../shared/infrastructure/database/postgres/entities';
 import { UniqueId } from '../../../shared/domain/value-objects/unique-id.vo';
 import { PaymentId } from '../../domain/value-objects/payment-id.vo';
 import { Money } from '../../../shared/domain/value-objects/money.vo';
 import { PaymentStatus } from '../../domain/value-objects/payment-status.vo';
-import { eq } from 'drizzle-orm';
 
 @Injectable()
-export class DrizzlePaymentRepository implements PaymentRepository {
-  constructor(@Inject(DRIZZLE) private readonly db: DrizzleDB) {}
+export class TypeOrmPaymentRepository implements PaymentRepository {
+  constructor(private readonly db: DataSource) {}
 
   async save(payment: Payment): Promise<void> {
-    const row = DrizzlePaymentRepository.toPersistence(payment);
-
+    const row = TypeOrmPaymentRepository.toPersistence(payment);
     await this.db
-      .insert(payments)
+      .createQueryBuilder()
+      .insert()
+      .into(PaymentRecord)
       .values(row)
-      .onConflictDoUpdate({
-        target: payments.id,
-        set: {
-          gatewayTransactionId: row.gatewayTransactionId,
-          status: row.status,
-          amount: row.amount,
-          currency: row.currency,
-          updatedAt: row.updatedAt,
-        },
-      });
+      .orUpdate(
+        [
+          'gateway_transaction_id',
+          'status',
+          'amount',
+          'currency',
+          'updated_at',
+        ],
+        ['id'],
+      )
+      .execute();
   }
 
   async findById(id: PaymentId): Promise<Payment | null> {
-    const row = await this.db.query.payments.findFirst({
-      where: eq(payments.id, id.getValue()),
-    });
-
-    if (!row) return null;
-
-    return DrizzlePaymentRepository.toDomain(row);
+    const row = await this.db
+      .getRepository(PaymentRecord)
+      .findOneBy({ id: id.getValue() });
+    return row ? TypeOrmPaymentRepository.toDomain(row) : null;
   }
 
   async findByOrderId(orderId: UniqueId): Promise<Payment | null> {
-    const row = await this.db.query.payments.findFirst({
-      where: eq(payments.orderId, orderId.getValue()),
-    });
-
-    if (!row) return null;
-
-    return DrizzlePaymentRepository.toDomain(row);
+    const row = await this.db
+      .getRepository(PaymentRecord)
+      .findOneBy({ orderId: orderId.getValue() });
+    return row ? TypeOrmPaymentRepository.toDomain(row) : null;
   }
 
-  private static toDomain(row: typeof payments.$inferSelect): Payment {
+  private static toDomain(row: PaymentRecord): Payment {
     return Payment.reconstitute({
       id: new PaymentId(row.id),
       orderId: row.orderId,
@@ -66,7 +58,7 @@ export class DrizzlePaymentRepository implements PaymentRepository {
     });
   }
 
-  private static toPersistence(payment: Payment): typeof payments.$inferSelect {
+  private static toPersistence(payment: Payment): PaymentRecord {
     return {
       id: payment.id.getValue(),
       orderId: payment.orderId,
