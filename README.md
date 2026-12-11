@@ -1,103 +1,108 @@
-<p align="center">
-  <a href="http://nestjs.com/" target="blank"><img src="https://nestjs.com/img/logo-small.svg" width="120" alt="Nest Logo" /></a>
-</p>
+# MeetPoint API
 
-[circleci-image]: https://img.shields.io/circleci/build/github/nestjs/nest/master?token=abc123def456
-[circleci-url]: https://circleci.com/gh/nestjs/nest
+MeetPoint is a NestJS e-commerce backend built with TypeScript and a layered
+clean-architecture approach.
 
-  <p align="center">A progressive <a href="http://nodejs.org" target="_blank">Node.js</a> framework for building efficient and scalable server-side applications.</p>
-    <p align="center">
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/v/@nestjs/core.svg" alt="NPM Version" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/l/@nestjs/core.svg" alt="Package License" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/dm/@nestjs/common.svg" alt="NPM Downloads" /></a>
-<a href="https://circleci.com/gh/nestjs/nest" target="_blank"><img src="https://img.shields.io/circleci/build/github/nestjs/nest/master" alt="CircleCI" /></a>
-<a href="https://discord.gg/G7Qnnhy" target="_blank"><img src="https://img.shields.io/badge/discord-online-brightgreen.svg" alt="Discord"/></a>
-<a href="https://opencollective.com/nest#backer" target="_blank"><img src="https://opencollective.com/nest/backers/badge.svg" alt="Backers on Open Collective" /></a>
-<a href="https://opencollective.com/nest#sponsor" target="_blank"><img src="https://opencollective.com/nest/sponsors/badge.svg" alt="Sponsors on Open Collective" /></a>
-  <a href="https://paypal.me/kamilmysliwiec" target="_blank"><img src="https://img.shields.io/badge/Donate-PayPal-ff3f59.svg" alt="Donate us"/></a>
-    <a href="https://opencollective.com/nest#sponsor"  target="_blank"><img src="https://img.shields.io/badge/Support%20us-Open%20Collective-41B883.svg" alt="Support us"></a>
-  <a href="https://twitter.com/nestframework" target="_blank"><img src="https://img.shields.io/twitter/follow/nestframework.svg?style=social&label=Follow" alt="Follow us on Twitter"></a>
-</p>
-  <!--[![Backers on Open Collective](https://opencollective.com/nest/backers/badge.svg)](https://opencollective.com/nest#backer)
-  [![Sponsors on Open Collective](https://opencollective.com/nest/sponsors/badge.svg)](https://opencollective.com/nest#sponsor)-->
+The API includes:
 
-## Description
+- Customer registration and management
+- Product creation, listing, and deletion
+- Order placement and lifecycle management
+- Stripe checkout and payment confirmation
+- Email notifications through SMTP
+- Domain events, queries, and order sagas
 
-[Nest](https://github.com/nestjs/nest) framework TypeScript starter repository.
+## Technology
 
-PostgreSQL persistence uses TypeORM. See [database setup and migration instructions](docs/typeorm.md)
-before running migrations on an existing database.
+- NestJS, TypeScript, and CQRS
+- PostgreSQL with TypeORM for customers, orders, and payments
+- MongoDB for product persistence
+- Stripe for payments
+- Nodemailer for email notifications
 
-## Project setup
+## Architecture
 
-```bash
-$ npm install
+MeetPoint follows a modular, DDD-inspired Clean Architecture. Each business
+module represents a business area and is organized into layers:
+
+```text
+src/
+├── customers/
+├── product/
+├── order/
+├── payment/
+└── shared/
 ```
 
-Use `npm ci` for reproducible installs from `package-lock.json`.
+- `domain/` contains entities, value objects, domain events, and business rules.
+- `application/` contains use cases, commands, queries, ports, and event handlers.
+- `infrastructure/` contains database repositories and external service adapters.
+- `presentation/` contains controllers and request/response DTOs.
+- `shared/` contains common domain utilities, database setup, and exception filters.
 
-## Compile and run the project
+The project uses DDD concepts such as domain entities, value objects, domain
+events, repositories, and business rules. Customer, product, order, and payment
+are separated into independent business modules.
 
-```bash
-# development
-$ npm run start
+Dependencies point inward: application code depends on ports, while
+infrastructure adapters implement those ports. This keeps business logic
+independent from databases and external services.
 
-# watch mode
-$ npm run start:dev
+## Getting started
 
-# production mode
-$ npm run start:prod
-```
+### Requirements
 
-## Run tests
+- Node.js
+- PostgreSQL
+- MongoDB
+- Stripe account and SMTP credentials
 
-```bash
-# unit tests
-$ npm run test
-
-# e2e tests
-$ npm run test:e2e
-
-# test coverage
-$ npm run test:cov
-```
-
-## Deployment
-
-When you're ready to deploy your NestJS application to production, there are some key steps you can take to ensure it runs as efficiently as possible. Check out the [deployment documentation](https://docs.nestjs.com/deployment) for more information.
-
-If you are looking for a cloud-based platform to deploy your NestJS application, check out [Mau](https://mau.nestjs.com), our official platform for deploying NestJS applications on AWS. Mau makes deployment straightforward and fast, requiring just a few simple steps:
+### Install
 
 ```bash
-$ npm install -g @nestjs/mau
-$ mau deploy
+npm install
 ```
 
-With Mau, you can deploy your application in just a few clicks, allowing you to focus on building features rather than managing infrastructure.
+Create a `.env` file with the required configuration:
 
-## Resources
+```env
+PORT=3000
+POSTGRES_DATABASE_URL=postgres://postgres:postgres@localhost:5432/clean_shop
+MONGODB_URI=mongodb://localhost:27017
+MONGODB_DB_NAME=clean_shop
+STRIPE_SECRET_KEY=your_stripe_secret_key
+STRIPE_WEBHOOK_SECRET=your_stripe_webhook_secret
+STRIPE_SUCCESS_URL=http://localhost:3000/success
+SMTP_HOST=your_smtp_host
+SMTP_PORT=587
+SMTP_USER=your_smtp_user
+SMTP_PASSWORD=your_smtp_password
+SMTP_FROM=no-reply@example.com
+```
 
-Check out a few resources that may come in handy when working with NestJS:
+Start the databases with Docker, if needed:
 
-- Visit the [NestJS Documentation](https://docs.nestjs.com) to learn more about the framework.
-- For questions and support, please visit our [Discord channel](https://discord.gg/G7Qnnhy).
-- To dive deeper and get more hands-on experience, check out our official video [courses](https://courses.nestjs.com/).
-- Deploy your application to AWS with the help of [NestJS Mau](https://mau.nestjs.com) in just a few clicks.
-- Visualize your application graph and interact with the NestJS application in real-time using [NestJS Devtools](https://devtools.nestjs.com).
-- Need help with your project (part-time to full-time)? Check out our official [enterprise support](https://enterprise.nestjs.com).
-- To stay in the loop and get updates, follow us on [X](https://x.com/nestframework) and [LinkedIn](https://linkedin.com/company/nestjs).
-- Looking for a job, or have a job to offer? Check out our official [Jobs board](https://jobs.nestjs.com).
+```bash
+docker compose up -d
+```
 
-## Support
+Run the database migrations, then start the API:
 
-Nest is an MIT-licensed open source project. It can grow thanks to the sponsors and support by the amazing backers. If you'd like to join them, please [read more here](https://docs.nestjs.com/support).
+```bash
+npm run migration:run
+npm run start:dev
+```
 
-## Stay in touch
+The API runs on `http://localhost:3000` by default.
 
-- Author - [Kamil Myśliwiec](https://twitter.com/kammysliwiec)
-- Website - [https://nestjs.com](https://nestjs.com/)
-- Twitter - [@nestframework](https://twitter.com/nestframework)
+## Useful commands
 
-## License
+```bash
+npm run build       # Build the application
+npm run test        # Run unit tests
+npm run test:e2e    # Run end-to-end tests
+npm run test:cov    # Generate test coverage
+npm run lint        # Check and fix lint issues
+```
 
-Nest is [MIT licensed](https://github.com/nestjs/nest/blob/master/LICENSE).
+See [docs/typeorm.md](docs/typeorm.md) for PostgreSQL and migration details.
