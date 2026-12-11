@@ -22,10 +22,9 @@ related records directly from their files inside the folder.
 
 ## Existing databases
 
-No schema or data conversion is required for a database with all four historical
-SQL migrations applied. Back up the database and verify the schema on a copy
-before deployment. The original SQL and snapshots remain in `drizzle/` as history;
-Drizzle is no longer a dependency or runtime component.
+No schema or data conversion is required for a database with the historical
+schema already applied. Back up the database and verify the schema on a copy
+before deployment.
 
 Before using TypeORM migrations against an existing database, compare its schema
 with `src/shared/infrastructure/database/postgres/migrations/1792022400000-initial-schema.ts`.

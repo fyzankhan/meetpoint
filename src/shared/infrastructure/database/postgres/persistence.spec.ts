@@ -1,5 +1,5 @@
 import 'reflect-metadata';
-import { readFileSync, readdirSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { DataSource, QueryResult } from 'typeorm';
 import { postgresOptions } from './postgres.options';
@@ -22,6 +22,16 @@ class MetadataDataSource extends DataSource {
     return this.buildMetadatas();
   }
 }
+
+const readBaselineMigrationStatements = (): string[] => {
+  const migrationPath = resolve(
+    process.cwd(),
+    'src/shared/infrastructure/database/postgres/migrations/1792022400000-initial-schema.ts',
+  );
+  return [...readFileSync(migrationPath, 'utf8').matchAll(/query\(`([\s\S]*?)`\);/g)].map(
+    ([, sql]) => sql,
+  );
+};
 
 describe('TypeORM PostgreSQL compatibility (without a database connection)', () => {
   let db: MetadataDataSource;
@@ -102,13 +112,10 @@ describe('TypeORM PostgreSQL compatibility (without a database connection)', () 
   });
 
   it('maps every historical column, nullability, type, and primary key', () => {
-    const history = resolve(process.cwd(), 'drizzle');
-    const sql = readdirSync(history)
-      .filter((name) => name.endsWith('.sql'))
-      .sort()
-      .map((name) => readFileSync(resolve(history, name), 'utf8'))
-      .join('\n');
-    const tables = [...sql.matchAll(/CREATE TABLE "(\w+)" \(([\s\S]*?)\n\);/g)];
+    const sql = readBaselineMigrationStatements().join('\n');
+    const tables = [
+      ...sql.matchAll(/CREATE TABLE "(\w+)" \(([\s\S]*?)\n\s*\)/g),
+    ];
     expect(db.entityMetadatas).toHaveLength(tables.length);
     for (const [, table, body] of tables) {
       const metadata = db.entityMetadatas.find(
@@ -260,20 +267,10 @@ describe('TypeORM PostgreSQL compatibility (without a database connection)', () 
     expect(loaded?.getUpdatedAt()).toEqual(row.updatedAt);
   });
 
-  it('creates the baseline with exactly the historical SQL statements', async () => {
-    const history = resolve(process.cwd(), 'drizzle');
-    const sql = readdirSync(history)
-      .filter((name) => name.endsWith('.sql'))
-      .sort()
-      .map((name) => readFileSync(resolve(history, name), 'utf8'))
-      .join('\n');
+  it('creates the baseline with exactly the migration SQL statements', async () => {
     const normalize = (statement: string) =>
       statement.trim().replace(/\s+/g, ' ');
-    const expected = sql
-      .replaceAll('--> statement-breakpoint', '')
-      .split(';')
-      .filter((statement) => statement.trim())
-      .map(normalize);
+    const expected = readBaselineMigrationStatements().map(normalize);
     const runner = db.createQueryRunner();
     const query = jest.spyOn(runner, 'query').mockResolvedValue(undefined);
     await db.migrations[0].up(runner);

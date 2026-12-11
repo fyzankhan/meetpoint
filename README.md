@@ -67,9 +67,9 @@ Create a `.env` file with the required configuration:
 
 ```env
 PORT=3000
-POSTGRES_DATABASE_URL=postgres://postgres:postgres@localhost:5432/clean_shop
+POSTGRES_DATABASE_URL=postgres://postgres:postgres@localhost:5432/meetpoint
 MONGODB_URI=mongodb://localhost:27017
-MONGODB_DB_NAME=clean_shop
+MONGODB_DB_NAME=meetpoint
 STRIPE_SECRET_KEY=your_stripe_secret_key
 STRIPE_WEBHOOK_SECRET=your_stripe_webhook_secret
 STRIPE_SUCCESS_URL=http://localhost:3000/success

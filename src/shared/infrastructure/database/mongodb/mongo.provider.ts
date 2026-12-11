@@ -8,7 +8,7 @@ export const MongoProvider = {
   inject: [ConfigService],
   useFactory: async (configService: ConfigService): Promise<Db> => {
     const uri = configService.getOrThrow<string>('MONGODB_URI');
-    const dbName = configService.get<string>('MONGODB_DB_NAME', 'clean_shop');
+    const dbName = configService.get<string>('MONGODB_DB_NAME', 'meetpoint');
     const client = new MongoClient(uri);
     await client.connect();
     return client.db(dbName);
